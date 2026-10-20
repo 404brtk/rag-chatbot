@@ -211,6 +211,37 @@ class TestKeywordBm25Search:
         assert chunk_pl_id in pl_results
         assert chunk_en_id not in pl_results
 
+    @pytest.mark.parametrize(
+        ("content", "query"),
+        [
+            ("komputer", "komputerami"),
+            ("serwer", "SERWERAMI"),
+            ("komputer serwer", "komputerami serwerami"),
+            ("połączenie", "połączenie"),
+        ],
+    )
+    def test_polish_normalization(self, user_a, mock_embedding_service, content, query):
+        document = Document.objects.create(
+            user=user_a,
+            filename="polish.txt",
+            content_type="text/plain",
+            raw_text=content,
+            language="polish",
+        )
+        service = DocumentService()
+        service._create_document_chunks(
+            document,
+            [ParentChunkData(content=content, child_texts=[content])],
+        )
+
+        results = service._keyword_bm25_search(
+            user=user_a, english_query="", polish_query=query
+        )
+
+        chunk_id = str(DocumentChunk.objects.get(document=document).id)
+        assert set(results) == {chunk_id}
+        assert results[chunk_id] > 0
+
     def test_or_semantics_matches_partial_terms(self, user_a, mock_embedding_service):
         mock_embedding_service.embed_texts.return_value = [
             [0.1] * DIM,

@@ -194,7 +194,7 @@ query_lexemes AS (
            unnest(tsvector_to_array(to_tsvector('english'::regconfig, %s))) AS lexeme
     UNION ALL
     SELECT 'polish'::varchar AS language,
-           unnest(tsvector_to_array(to_tsvector('simple'::regconfig, %s))) AS lexeme
+           unnest(tsvector_to_array(to_tsvector('polish'::regconfig, %s))) AS lexeme
 ),
 query_tsquery AS (
     SELECT ql.language,
