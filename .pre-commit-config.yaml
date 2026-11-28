@@ -20,7 +20,7 @@ repos:
       hooks:
           - id: frontend-lint-staged
             name: Frontend Lint-Staged
-            entry: bunx lint-staged --cwd frontend
+            entry: bun x lint-staged --cwd frontend
             language: system
             files: ^frontend/
             pass_filenames: false
