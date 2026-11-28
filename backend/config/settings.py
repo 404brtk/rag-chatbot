@@ -154,7 +154,7 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
-GETDOCS_BASE_URL = env.str("GETDOCS_BASE_URL", default="http://localhost:8001")
+GETDOCS_BASE_URL = env.str("GETDOCS_BASE_URL", default="http://127.0.0.1:8001")
 
 FERNET_KEYS = env.list("FERNET_KEYS", default=[])
 
@@ -164,11 +164,11 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10 MB
 
 EMBEDDING_MODEL = "intfloat/multilingual-e5-base"
 EMBEDDING_DIMENSIONS = 768
-TEI_EMBEDDING_URL = env.str("TEI_EMBEDDING_URL", default="http://localhost:8002")
+TEI_EMBEDDING_URL = env.str("TEI_EMBEDDING_URL", default="http://127.0.0.1:8002")
 
 RAG_TOP_K = env.int("RAG_TOP_K", default=7)
 
-TEI_RERANKER_URL = env.str("TEI_RERANKER_URL", default="http://localhost:8003")
+TEI_RERANKER_URL = env.str("TEI_RERANKER_URL", default="http://127.0.0.1:8003")
 RERANK_ENABLED = env.bool("RERANK_ENABLED", default=True)
 RERANK_POOL_SIZE = env.int("RERANK_POOL_SIZE", default=50)
 
@@ -192,8 +192,8 @@ OPENROUTER_BASE_URL = env.str(
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
 CORS_ALLOW_ALL_ORIGINS = DEBUG
 
-CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6380/0")
-CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default="redis://localhost:6380/0")
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://127.0.0.1:6380/0")
+CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default="redis://127.0.0.1:6380/0")
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
