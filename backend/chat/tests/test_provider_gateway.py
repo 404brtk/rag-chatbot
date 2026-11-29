@@ -257,6 +257,12 @@ class TestProviderGateway:
             max_retries=2,
         )
 
+    def test_build_gemini_client_sets_timeout_and_retries(self):
+        client = ProviderGateway._build_gemini_client(api_key="gemini-key")
+        http_options = client._api_client._http_options
+        assert http_options.timeout == 30_000
+        assert http_options.retry_options.attempts == 3
+
     @patch("chat.provider_gateway.AsyncOpenAI")
     def test_build_client_openai_uses_defaults(self, mock_openai_cls):
         ProviderGateway._build_client(api_key="sk-test", provider="openai")

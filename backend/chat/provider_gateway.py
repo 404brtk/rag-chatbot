@@ -136,6 +136,16 @@ class ProviderGateway:
             )
         return AsyncOpenAI(api_key=api_key, timeout=30.0, max_retries=2)
 
+    @staticmethod
+    def _build_gemini_client(*, api_key: str) -> genai.Client:
+        return genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(
+                timeout=30_000,
+                retry_options=types.HttpRetryOptions(attempts=3),
+            ),
+        )
+
     async def _generate_openai(
         self,
         *,
@@ -204,7 +214,7 @@ class ProviderGateway:
         messages: list[StoredMessage],
         response_schema: type[BaseModel] | None = None,
     ) -> GenerationResult:
-        client = genai.Client(api_key=api_key)
+        client = self._build_gemini_client(api_key=api_key)
         contents = _build_gemini_messages(messages)
 
         gen_config = types.GenerateContentConfig(
@@ -329,7 +339,7 @@ class ProviderGateway:
         config: LLMConfig,
         messages: list[StoredMessage],
     ):
-        client = genai.Client(api_key=api_key)
+        client = self._build_gemini_client(api_key=api_key)
         contents = _build_gemini_messages(messages)
 
         gen_config = types.GenerateContentConfig(
