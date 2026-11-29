@@ -403,7 +403,15 @@ class AttachmentUploadView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        attachment_data = save_local_attachment(request.FILES["file"])
+        file = request.FILES["file"]
+        if file.size > settings.ATTACHMENT_MAX_SIZE:
+            max_mb = settings.ATTACHMENT_MAX_SIZE / (1024 * 1024)
+            return Response(
+                {"error": f"File too large. Maximum size: {max_mb:.0f}MB"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        attachment_data = save_local_attachment(file)
         url = request.build_absolute_uri(
             f"{settings.MEDIA_URL}{attachment_data['saved_path']}"
         )

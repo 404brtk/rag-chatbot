@@ -51,6 +51,18 @@ class TestAttachmentUploadView:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert response.json()["error"] == "No file uploaded"
 
+    def test_upload_rejects_file_over_size_limit(self, auth_client_a, settings):
+        settings.ATTACHMENT_MAX_SIZE = 10
+        url = reverse("attachment-upload")
+        file = SimpleUploadedFile("big.txt", b"x" * 11, content_type="text/plain")
+
+        with patch("chat.views.save_local_attachment") as mock_save:
+            response = auth_client_a.post(url, {"file": file}, format="multipart")
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "File too large" in response.json()["error"]
+        mock_save.assert_not_called()
+
 
 @pytest.fixture
 def temp_media_root(tmp_path, settings):
