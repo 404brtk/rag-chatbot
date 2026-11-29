@@ -9,7 +9,11 @@ from django.db import connection
 from django.db.models import Avg, Count
 from pgvector.django import CosineDistance
 
-from core.extractors import SUPPORTED_CONTENT_TYPES, extract_text
+from core.extractors import (
+    SUPPORTED_CONTENT_TYPES,
+    extract_text,
+    resolve_document_content_type,
+)
 from .chunking import (
     ParentChunkData,
     chunk_markdown,
@@ -117,10 +121,10 @@ class DocumentService:
         )
 
     def process_upload(self, user, file, language: str = "english") -> Document:
-        content_type = file.content_type or ""
-        if content_type not in SUPPORTED_CONTENT_TYPES:
+        content_type = resolve_document_content_type(file.content_type or "", file.name)
+        if content_type is None:
             raise ValueError(
-                f"Unsupported file type: {content_type}. "
+                f"Unsupported file type: {file.content_type or file.name}. "
                 f"Supported: {', '.join(sorted(SUPPORTED_CONTENT_TYPES))}"
             )
 
@@ -132,7 +136,7 @@ class DocumentService:
             f"Processing uploaded file '{file.name}' (size={file.size} bytes, content_type={content_type}, language={language})"
         )
         file_bytes = file.read()
-        raw_text = extract_text(file_bytes, content_type)
+        raw_text = extract_text(file_bytes, content_type, file.name)
 
         if not raw_text.strip():
             raise ValueError("Could not extract any text from the file.")

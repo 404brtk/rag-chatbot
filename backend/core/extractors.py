@@ -28,25 +28,26 @@ SUPPORTED_CONTENT_TYPES = frozenset(
     }
 )
 
-SUPPORTED_EXTENSIONS = frozenset(
-    {
-        ".txt",
-        ".md",
-        ".pdf",
-        ".docx",
-        ".doc",
-        ".pptx",
-        ".ppt",
-        ".xlsx",
-        ".xls",
-        ".csv",
-        ".rtf",
-        ".epub",
-        ".odt",
-        ".ods",
-        ".odp",
-    }
-)
+EXTENSION_CONTENT_TYPES = {
+    ".txt": "text/plain",
+    ".md": "text/markdown",
+    ".markdown": "text/markdown",
+    ".pdf": "application/pdf",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".doc": "application/msword",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ".ppt": "application/vnd.ms-powerpoint",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".xls": "application/vnd.ms-excel",
+    ".csv": "text/csv",
+    ".rtf": "application/rtf",
+    ".epub": "application/epub+zip",
+    ".odt": "application/vnd.oasis.opendocument.text",
+    ".ods": "application/vnd.oasis.opendocument.spreadsheet",
+    ".odp": "application/vnd.oasis.opendocument.presentation",
+}
+
+SUPPORTED_EXTENSIONS = frozenset(EXTENSION_CONTENT_TYPES)
 
 TEXT_EXTENSIONS = frozenset(
     {
@@ -70,6 +71,15 @@ def get_extension(filename: str) -> str:
     if not filename:
         return ""
     return os.path.splitext(filename)[1].lower()
+
+
+def resolve_document_content_type(content_type: str, filename: str) -> str | None:
+    by_extension = EXTENSION_CONTENT_TYPES.get(get_extension(filename))
+    if by_extension:
+        return by_extension
+    if content_type in SUPPORTED_CONTENT_TYPES:
+        return content_type
+    return None
 
 
 def is_pdf(content_type: str = "", filename: str = "") -> bool:

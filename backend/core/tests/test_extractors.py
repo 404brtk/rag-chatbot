@@ -2,7 +2,11 @@ from unittest.mock import patch
 
 import pytest
 
-from core.extractors import extract_text, is_supported_document
+from core.extractors import (
+    extract_text,
+    is_supported_document,
+    resolve_document_content_type,
+)
 
 
 class TestExtractors:
@@ -73,3 +77,20 @@ class TestExtractors:
         assert is_supported_document(filename="test.pdf")
         assert is_supported_document(filename="test.md")
         assert not is_supported_document(filename="test.exe")
+
+
+class TestResolveDocumentContentType:
+    @pytest.mark.parametrize(
+        ("content_type", "filename", "expected"),
+        [
+            ("", "notes.md", "text/markdown"),
+            ("application/octet-stream", "notes.markdown", "text/markdown"),
+            ("application/vnd.ms-excel", "data.csv", "text/csv"),
+            ("application/pdf", "manual", "application/pdf"),
+            ("application/octet-stream", "tool.exe", None),
+        ],
+    )
+    def test_resolves_by_extension_then_content_type(
+        self, content_type, filename, expected
+    ):
+        assert resolve_document_content_type(content_type, filename) == expected

@@ -55,6 +55,22 @@ class TestDocumentViewSet:
         mock_extract.assert_called_once()
         mock_delay.assert_called_once()
 
+    @patch("django.db.transaction.on_commit", side_effect=lambda fn: fn())
+    @patch("documents.views.process_document_embedding_task.delay")
+    def test_upload_markdown_without_browser_mime_type(
+        self, mock_delay, mock_on_commit, auth_client_a
+    ):
+        url = reverse("document-list")
+        file = SimpleUploadedFile(
+            "notes.md", b"# Title", content_type="application/octet-stream"
+        )
+        response = auth_client_a.post(url, {"file": file}, format="multipart")
+
+        assert response.status_code == status.HTTP_202_ACCEPTED
+        doc = Document.objects.get(id=response.json()["id"])
+        assert doc.content_type == "text/markdown"
+        assert doc.raw_text == "# Title"
+
     def test_upload_unsupported_file(self, auth_client_a):
         url = reverse("document-list")
         file = SimpleUploadedFile(
