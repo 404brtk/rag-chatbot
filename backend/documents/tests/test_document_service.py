@@ -244,6 +244,8 @@ class TestKeywordBm25Search:
             ("serwer", "SERWERAMI"),
             ("komputer serwer", "komputerami serwerami"),
             ("połączenie", "połączenie"),
+            ("pamięć", "pamięcią"),
+            ("książka", "książki"),
         ],
     )
     def test_polish_normalization(self, user_a, mock_embedding_service, content, query):
