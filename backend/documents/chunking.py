@@ -316,7 +316,6 @@ class MarkdownChunker:
     def __init__(
         self,
         parent_size: int | None = None,
-        parent_overlap: int | None = None,
         child_size: int | None = None,
         child_overlap: int | None = None,
     ):
@@ -324,11 +323,6 @@ class MarkdownChunker:
             parent_size
             if parent_size is not None
             else getattr(settings, "PARENT_CHUNK_SIZE", 1024)
-        )
-        self.parent_overlap = (
-            parent_overlap
-            if parent_overlap is not None
-            else getattr(settings, "PARENT_CHUNK_OVERLAP", 200)
         )
         self.child_size = (
             child_size
