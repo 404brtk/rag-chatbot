@@ -598,7 +598,7 @@ class TestProviderGateway:
     def test_build_gemini_messages_role_mapping(self):
         msgs = [
             StoredMessage(role="user", content="Hi"),
-            StoredMessage(role="ai", content="Hello"),
+            StoredMessage(role="assistant", content="Hello"),
         ]
         result = _build_gemini_messages(msgs)
         assert result == [

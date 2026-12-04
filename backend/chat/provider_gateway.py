@@ -74,7 +74,7 @@ def _build_openai_messages(messages: list[StoredMessage]) -> list[dict[str, Any]
 def _build_gemini_messages(messages: list[StoredMessage]) -> list[dict[str, Any]]:
     contents = []
     for m in messages:
-        role = "model" if m.role == "ai" else "user"
+        role = "model" if m.role == "assistant" else "user"
         parts: list[dict[str, Any]] = [{"text": m.content}]
         for att in m.attachments or []:
             filename = att.get("id", "")
