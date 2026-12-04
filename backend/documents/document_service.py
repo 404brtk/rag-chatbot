@@ -47,16 +47,24 @@ class DocumentService:
         if content_type != "text/plain":
             return chunk_markdown(raw_text)
 
-        child_texts = chunk_text(
+        parents = []
+        for parent_text in chunk_text(
             raw_text,
-            chunk_size=getattr(settings, "CHILD_CHUNK_SIZE", 256),
-            overlap=getattr(settings, "CHILD_CHUNK_OVERLAP", 32),
-        )
-        parent = ParentChunkData(
-            content=raw_text,
-            child_texts=child_texts if child_texts else [raw_text],
-        )
-        return [parent], {}
+            chunk_size=getattr(settings, "PARENT_CHUNK_SIZE", 1024),
+            overlap=0,
+        ):
+            child_texts = chunk_text(
+                parent_text,
+                chunk_size=getattr(settings, "CHILD_CHUNK_SIZE", 256),
+                overlap=getattr(settings, "CHILD_CHUNK_OVERLAP", 32),
+            )
+            parents.append(
+                ParentChunkData(
+                    content=parent_text,
+                    child_texts=child_texts if child_texts else [parent_text],
+                )
+            )
+        return parents, {}
 
     def _create_document_chunks(
         self, document: Document, parents_data: list[ParentChunkData]

@@ -125,6 +125,32 @@ class TestCreateDocumentChunks:
         assert chunk.content == "[Document: test.txt]\n\nPlain content"
 
 
+class TestChunkPlainText:
+    def test_splits_long_plain_text_into_bounded_parents(self, settings):
+        settings.PARENT_CHUNK_SIZE = 40
+        settings.CHILD_CHUNK_SIZE = 10
+        settings.CHILD_CHUNK_OVERLAP = 2
+        raw_text = " ".join(f"word{i}" for i in range(400))
+
+        parents, meta = DocumentService()._chunk_for_content_type(
+            raw_text, "text/plain"
+        )
+
+        assert meta == {}
+        assert len(parents) > 1
+        assert all(len(p.content) < len(raw_text) for p in parents)
+        assert all(len(p.child_texts) > 1 for p in parents)
+
+    def test_short_plain_text_stays_single_parent(self):
+        parents, _ = DocumentService()._chunk_for_content_type(
+            "Hello world", "text/plain"
+        )
+
+        assert len(parents) == 1
+        assert parents[0].content == "Hello world"
+        assert parents[0].child_texts == ["Hello world"]
+
+
 @pytest.mark.django_db
 class TestReciprocalRankFusion:
     def test_single_list(self):
