@@ -18,6 +18,14 @@ class TestIsLangCode:
         assert is_lang_code("getting-started") is False
         assert is_lang_code("api") is False
 
+    def test_two_letter_non_lang(self):
+        for segment in ("ci", "go", "js", "ui", "db"):
+            assert is_lang_code(segment) is False
+
+    def test_country_codes_used_as_languages(self):
+        assert is_lang_code("cn") is True
+        assert is_lang_code("jp") is True
+
     def test_three_letter_not_matched(self):
         assert is_lang_code("abc") is False
 
@@ -185,3 +193,22 @@ class TestFilterLanguageUrls:
             "https://example.com/en/6.0/contents",
             "https://example.com/en/6.0/faq",
         ]
+
+    def test_base_language_applies_to_all_nested_pages(self):
+        base = "https://example.com/docs/pl"
+        urls = [
+            "https://example.com/docs/pl/quickstart",
+            "https://example.com/docs/pl/ci/gitlab",
+            "https://example.com/docs/pl/io/files",
+        ]
+        assert filter_language_urls(urls, base) == urls
+
+    def test_two_letter_topic_kept_next_to_translations(self):
+        base = "https://example.com/docs"
+        urls = [
+            "https://example.com/docs/quickstart",
+            "https://example.com/docs/ci/gitlab",
+            "https://example.com/docs/pl/quickstart",
+            "https://example.com/docs/de/quickstart",
+        ]
+        assert filter_language_urls(urls, base) == urls[:2]

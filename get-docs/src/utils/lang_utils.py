@@ -2,12 +2,26 @@ import re
 
 from src.utils.url_utils import extract_path
 
-LANG_CODE_RE = re.compile(r"^[a-z]{2}(-[a-z]{2,3})?$")
+LANG_CODE_RE = re.compile(r"^([a-z]{2})(?:-[a-z]{2,3})?$")
+ISO_639_1_CODES = frozenset(
+    """
+    aa ab ae af ak am an ar as av ay az ba be bg bi bm bn bo br bs ca ce ch co cr cs
+    cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv
+    ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl
+    km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt
+    my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru
+    rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn
+    to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu
+    """.split()
+)
+COUNTRY_CODES_USED_AS_LANGUAGES = frozenset({"cn", "cz", "jp", "ua"})
+KNOWN_LANG_CODES = ISO_639_1_CODES | COUNTRY_CODES_USED_AS_LANGUAGES
 ENGLISH_FOLDERS = ("en", "en-us", "en-gb")
 
 
 def is_lang_code(segment: str) -> bool:
-    return bool(LANG_CODE_RE.match(segment))
+    match = LANG_CODE_RE.match(segment)
+    return match is not None and match.group(1) in KNOWN_LANG_CODES
 
 
 def _has_lang_segment(parts: list[str]) -> str | None:
@@ -25,13 +39,9 @@ def _relative_parts(url: str, base_path: str) -> list[str]:
 
 
 def _url_language(url: str, base_path: str, base_url_lang: str | None) -> str | None:
-    parts = _relative_parts(url, base_path)
-    lang = _has_lang_segment(parts)
-    if lang:
-        return lang
-    if extract_path(url).startswith(base_path) and base_url_lang:
+    if base_url_lang and extract_path(url).startswith(base_path):
         return base_url_lang
-    return None
+    return _has_lang_segment(_relative_parts(url, base_path))
 
 
 def filter_language_urls(urls: list[str], base_url: str) -> list[str]:
