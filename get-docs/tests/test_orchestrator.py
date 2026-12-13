@@ -215,6 +215,37 @@ class TestGetDocs:
         assert "Intro content" in result.pages[0].content
 
     @pytest.mark.asyncio
+    async def test_sitemap_with_only_base_url_falls_through_to_link_crawl(self, mocker):
+        base_url = "https://docs.example.com/en/stable/"
+        mocker.patch(
+            "src.core.orchestrator.fetch_robots_txt",
+            return_value=RobotsParser(""),
+        )
+        mocker.patch("src.core.orchestrator.fetch_llms_txt", return_value=None)
+        mocker.patch(
+            "src.core.orchestrator.collect_sitemap_urls",
+            return_value=[base_url],
+        )
+
+        async def mock_get(url, **kwargs):
+            if url.endswith("/guide.html"):
+                body = "Guide content"
+            else:
+                body = 'Home content <a href="/en/stable/guide.html">Guide</a>'
+            return mock_response(text=html_page("Docs", body))
+
+        client, inner = mock_http_client(mocker)
+        inner.get = mocker.AsyncMock(side_effect=mock_get)
+
+        result = await get_docs(request=_request(url=base_url), client=client)
+
+        assert result.source_method == SourceMethod.LINK_CRAWL
+        assert [page.url for page in result.pages] == [
+            "https://docs.example.com/en/stable",
+            "https://docs.example.com/en/stable/guide.html",
+        ]
+
+    @pytest.mark.asyncio
     async def test_github_only_request(self, mocker):
         mocker.patch(
             "src.core.orchestrator.fetch_github_docs",

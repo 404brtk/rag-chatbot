@@ -14,7 +14,7 @@ from src.models.requests import GetDocsRequest
 from src.models.responses import DocPage, EthicsContext, GetDocsResult
 from src.utils.http_client import HttpClient
 from src.utils.logger import logger
-from src.utils.url_utils import extract_domain
+from src.utils.url_utils import extract_domain, normalize_url
 
 
 async def get_docs(
@@ -144,7 +144,8 @@ async def get_docs(
             robots=robots,
             timeout=request.timeout,
         )
-        if urls:
+        normalized_base_url = normalize_url(base_url)
+        if any(normalize_url(url) != normalized_base_url for url in urls):
             pages = await fetch_and_convert_urls(
                 urls=urls,
                 client=client,
@@ -162,7 +163,7 @@ async def get_docs(
                 return result
             logger.info("Sitemap crawl returned no pages, falling through")
         else:
-            logger.info("No sitemap URLs found, falling through")
+            logger.info("No sitemap URLs beyond the base URL, falling through")
     except Exception:
         logger.exception("Sitemap crawl failed")
 
