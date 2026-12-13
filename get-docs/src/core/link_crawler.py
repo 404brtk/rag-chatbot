@@ -20,6 +20,7 @@ from src.utils.version_utils import dedupe_versioned_urls, find_version_index
 from src.utils.url_utils import (
     extract_path,
     is_asset_url,
+    is_sphinx_generated_page,
     is_url_within_scope,
     make_url_prefix,
     normalize_url,
@@ -41,7 +42,7 @@ def extract_links(html: str, page_url: str) -> list[str]:
         if rel_values & NOFOLLOW_RELS:
             continue
         url = resolve_relative(page_url, href)
-        if is_asset_url(url):
+        if is_asset_url(url) or is_sphinx_generated_page(url):
             continue
         links.append(url)
 

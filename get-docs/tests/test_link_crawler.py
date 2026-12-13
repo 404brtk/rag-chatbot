@@ -73,6 +73,12 @@ class TestExtractLinks:
         html = '<html><body><a href="/file.pdf">pdf</a><a href="/img.png">img</a></body></html>'
         assert extract_links(html, "https://docs.example.com/") == []
 
+    def test_skips_sphinx_generated_pages(self):
+        html = '<html><body><a href="genindex.html">index</a><a href="guide.html">guide</a></body></html>'
+        assert extract_links(html, "https://docs.example.com/") == [
+            "https://docs.example.com/guide.html"
+        ]
+
     def test_skips_javascript_mailto_tel(self):
         html = (
             "<html><body>"

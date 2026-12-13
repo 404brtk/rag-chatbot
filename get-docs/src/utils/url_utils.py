@@ -43,6 +43,16 @@ ASSET_EXTENSIONS = frozenset(
     }
 )
 
+SPHINX_GENERATED_PAGES = frozenset(
+    {
+        "genindex",
+        "genindex.html",
+        "py-modindex",
+        "py-modindex.html",
+        "search.html",
+    }
+)
+
 IGNORED_SCHEMES = frozenset(
     {
         "mailto",
@@ -90,6 +100,10 @@ def resolve_relative(base_url: str, relative_url: str) -> str:
 
 def is_same_domain(url: str, base_url: str) -> bool:
     return extract_domain(url) == extract_domain(base_url)
+
+
+def is_sphinx_generated_page(url: str) -> bool:
+    return extract_path(url).rstrip("/").rsplit("/", 1)[-1] in SPHINX_GENERATED_PAGES
 
 
 def is_asset_url(url: str) -> bool:

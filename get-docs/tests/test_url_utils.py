@@ -1,3 +1,5 @@
+import pytest
+
 from src.utils.url_utils import (
     normalize_url,
     extract_origin,
@@ -6,6 +8,7 @@ from src.utils.url_utils import (
     resolve_relative,
     is_same_domain,
     is_asset_url,
+    is_sphinx_generated_page,
     is_absolute_url,
     is_root_url,
     has_md_extension,
@@ -134,6 +137,31 @@ class TestIsAssetUrl:
 
     def test_css(self):
         assert is_asset_url("https://example.com/style.css") is True
+
+
+class TestIsSphinxGeneratedPage:
+    @pytest.mark.parametrize(
+        "page",
+        [
+            "genindex.html",
+            "py-modindex.html",
+            "search.html",
+            "genindex/",
+            "py-modindex/",
+        ],
+    )
+    def test_generated_pages(self, page):
+        assert (
+            is_sphinx_generated_page(f"https://example.com/en/stable/{page}#A") is True
+        )
+
+    @pytest.mark.parametrize(
+        "page", ["index.html", "research.html", "search/", "search/api.html"]
+    )
+    def test_content_pages(self, page):
+        assert (
+            is_sphinx_generated_page(f"https://example.com/en/stable/{page}") is False
+        )
 
 
 class TestIsAbsoluteUrl:

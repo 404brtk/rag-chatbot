@@ -514,6 +514,27 @@ class TestFetchAndConvertUrls:
         assert len(pages) == 1
 
     @pytest.mark.asyncio
+    async def test_skips_sphinx_generated_pages(self, mocker):
+        client, inner = mock_http_client(mocker)
+        inner.get = mocker.AsyncMock(side_effect=_html_mock_get())
+
+        pages = await fetch_and_convert_urls(
+            urls=[
+                "https://example.com/genindex.html",
+                "https://example.com/guide.html",
+            ],
+            client=client,
+            robots=RobotsParser(""),
+            options=GetDocsRequest(
+                url="https://example.com", max_pages=10, delay_seconds=0
+            ),
+            source_method=SourceMethod.SITEMAP_CRAWL,
+            ethics=EthicsContext(),
+        )
+
+        assert [page.url for page in pages] == ["https://example.com/guide.html"]
+
+    @pytest.mark.asyncio
     async def test_no_scope_filter_when_base_url_none(self, mocker):
         urls = [
             "https://example.com/docs/page",

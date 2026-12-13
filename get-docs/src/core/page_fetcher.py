@@ -16,6 +16,7 @@ from src.utils.url_utils import (
     extract_path,
     has_md_extension,
     is_root_url,
+    is_sphinx_generated_page,
     is_url_within_scope,
     make_url_prefix,
     normalize_url,
@@ -210,7 +211,7 @@ async def fetch_and_convert_urls(
     unique: list[str] = []
     for url in urls:
         norm = normalize_url(url)
-        if norm not in seen:
+        if norm not in seen and not is_sphinx_generated_page(norm):
             seen.add(norm)
             unique.append(norm)
 
