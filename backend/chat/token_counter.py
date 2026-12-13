@@ -15,7 +15,7 @@ class TokenCounter:
     def estimate_text_tokens(self, text: str, model: str) -> int:
         enc = self._encoding_for_model(model)
         count = len(enc.encode(text))
-        if not model.startswith(("gpt-", "text-embedding-", "claude-", "gemini-")):
+        if not model.startswith(("gpt-", "text-embedding-")):
             return int(count * 1.35)
         return count
 
